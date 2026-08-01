@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - Attendance System</title>
+    <style>
+      body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          background: linear-gradient(135deg, #f0f4ff 0%, #f8f9ff 100%);
+          min-height: 100vh;
+          color: #2d3748;
+          line-height: 1.6;
+      }
+  
+      .container {
+          background: rgba(255, 255, 255, 0.9);
+          backdrop-filter: blur(10px);
+          padding: 2rem;
+          border-radius: 1.5rem;
+          box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+          max-width: 1000px;
+          margin: 2rem auto;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+  
+      h1, h2, h3 {
+          color: #2d3748;
+          margin-bottom: 1.5rem;
+          font-weight: 600;
+          text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      }
+  
+      h1 {
+          font-size: 2.5rem;
+          color: #4a5568;
+          border-bottom: 2px solid #e2e8f0;
+          padding-bottom: 1rem;
+          margin-bottom: 2rem;
+      }
+  
+      .action-section {
+          background: rgba(255, 255, 255, 0.7);
+          border-radius: 1rem;
+          padding: 1.5rem;
+          margin-bottom: 2rem;
+          transition: transform 0.2s ease;
+          border: 1px solid rgba(237, 242, 247, 0.3);
+      }
+  
+      .action-section:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(113, 128, 150, 0.1);
+      }
+  
+      button {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 0.8rem 1.5rem;
+          border: none;
+          border-radius: 0.75rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+      }
+  
+      button:hover:not(:disabled) {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+  
+      button:disabled {
+          opacity: 0.7;
+          background: linear-gradient(135deg, #c3dafe 0%, #e9d8fd 100%);
+          cursor: not-allowed;
+      }
+  
+      .attendance-checkbox {
+          width: 1.4em;
+          height: 1.4em;
+          border: 2px solid #cbd5e0;
+          border-radius: 0.5rem;
+          appearance: none;
+          cursor: pointer;
+          transition: all 0.2s ease;
+      }
+  
+      .attendance-checkbox:checked {
+          background: #667eea;
+          border-color: #667eea;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+          background-position: center;
+          background-repeat: no-repeat;
+      }
+  
+      #studentList table, #viewAttendanceResult table {
+          width: 100%;
+          border-collapse: separate;
+          border-spacing: 0;
+          background: white;
+          border-radius: 1rem;
+          overflow: hidden;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      }
+  
+      #studentList th, #viewAttendanceResult th {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 1rem;
+          font-weight: 600;
+          text-align: left;
+      }
+  
+      #studentList td, #viewAttendanceResult td {
+          padding: 1rem;
+          border-bottom: 1px solid #e2e8f0;
+      }
+  
+      #studentList tr:last-child td {
+          border-bottom: none;
+      }
+  
+      #studentList tr:hover {
+          background-color: #f8f9ff;
+      }
+  
+      .status {
+          padding: 1rem;
+          border-radius: 0.75rem;
+          margin: 1rem 0;
+          background: rgba(255, 255, 255, 0.9);
+          backdrop-filter: blur(5px);
+          border: 1px solid rgba(237, 242, 247, 0.5);
+      }
+  
+      .status.success {
+          background: rgba(198, 246, 213, 0.9);
+          border-color: #9ae6b4;
+      }
+  
+      .status.error {
+          background: rgba(254, 215, 215, 0.9);
+          border-color: #fc8181;
+      }
+  
+      .marked-status {
+          font-size: 0.85em;
+          padding: 0.25rem 0.5rem;
+          border-radius: 0.5rem;
+          display: inline-block;
+      }
+  
+      .marked-status.present { 
+          background: rgba(154, 230, 180, 0.2);
+          color: #38a169;
+      }
+      
+      .marked-status.absent { 
+          background: rgba(252, 129, 129, 0.2);
+          color: #c53030;
+      }
+      
+      .marked-status.unmarked { 
+          background: rgba(237, 242, 247, 0.5);
+          color: #718096;
+      }
+  
+      select, input[type="date"], input[type="text"] {
+          padding: 0.8rem;
+          border: 2px solid #e2e8f0;
+          border-radius: 0.75rem;
+          background: white;
+          transition: all 0.3s ease;
+          width: 100%;
+      }
+  
+      select:focus, input[type="date"]:focus, input[type="text"]:focus {
+          border-color: #667eea;
+          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+  
+      .glass-panel {
+          background: rgba(255, 255, 255, 0.7);
+          backdrop-filter: blur(10px);
+          border-radius: 1rem;
+          padding: 1.5rem;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      }
+  </style>
+    <!-- Include ethers.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Teacher Dashboard</h1>
+        <button id="connectWalletBtn">Connect Wallet</button>
+        <p id="walletStatus">Wallet Status: Not Connected</p>
+
+        <div id="teacherInfo" class="hidden">
+            <h2>Teacher Information</h2>
+            <p><strong>Name:</strong> <span id="teacherName">Loading...</span></p>
+            <p><strong>ID:</strong> <span id="teacherId">Loading...</span></p>
+            <p><strong>Wallet:</strong> <span id="teacherWallet">Loading...</span></p>
+        </div>
+
+        <!-- Section for Marking Attendance -->
+        <div id="attendanceActions" class="hidden action-section">
+            <h2>Mark Attendance</h2>
+            <div>
+                <label for="courseSelectMark">Select Course:</label>
+                <select id="courseSelectMark" disabled>
+                    <option value="">-- Select a Course --</option>
+                    <!-- Courses will be populated here -->
+                </select>
+            </div>
+            <div>
+                <label for="attendanceDateMark">Select Date:</label>
+                <input type="date" id="attendanceDateMark" disabled>
+            </div>
+             <button id="loadStudentsBtn" disabled>Load Students for Date</button>
+        </div>
+
+        <div id="markAttendanceSection" class="hidden action-section">
+             <h3>Students for Course: <span id="markCourseName"></span> | Date: <span id="markDate"></span></h3>
+            <div id="studentList">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID (Short)</th>
+                            <th>Student Name</th>
+                            <th>Mark Present</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                        <tr class="loading-text"><td colspan="3"><i>Select course and date, then click "Load Students".</i></td></tr>
+                    </tbody>
+                </table>
+                <button id="markAttendanceBtn" disabled>Submit Attendance</button>
+            </div>
+        </div>
+
+        <!-- Section for Viewing Attendance -->
+        <div id="viewAttendanceSection" class="hidden action-section">
+          <h2>View Attendance Marksheet</h2> <!-- Changed Title -->
+           <div>
+              <label for="courseSelectView">Select Course:</label>
+              <select id="courseSelectView" disabled>
+                  <option value="">-- Select a Course --</option>
+                  <!-- Courses will be populated here -->
+              </select>
+          </div>
+           <!-- REMOVED Student ID Input -->
+           <!-- <div class="student-select-container">
+               <label for="viewStudentIdInput">Enter Student ID (bytes32):</label>
+               <input type="text" id="viewStudentIdInput" placeholder="0x..." disabled>
+           </div> -->
+           <div>
+              <label for="attendanceDateView">Select Date:</label>
+              <input type="date" id="attendanceDateView" disabled>
+          </div>
+          <button id="viewMarkSheetBtn" disabled>View Marksheet for Date</button> <!-- Changed Button ID and Text -->
+
+          <div id="viewAttendanceResult" class="hidden"> <!-- This div will now contain the table -->
+            <h4>Attendance Marksheet for <span id="viewSheetCourseName"></span> on <span id="viewSheetDate"></span></h4>
+            <!-- Changed from <p> to <table> -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID (Short)</th>
+                        <th>Student Name</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="viewSheetTableBody">
+                    <tr class="loading-text"><td colspan="3"><i>Select course and date, then click "View Marksheet".</i></td></tr>
+                </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div id="statusMessage" class="status hidden"></div>
+    </div>
+
+    <script>
+        // --- Contract Interaction Setup ---
+        const contractAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3"; // <-- IMPORTANT: Replace with your deployed contract address if different
+        const contractABI = [
+        {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "teacherId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "studentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "date",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        }
+      ],
+      "name": "AttendanceMarked",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "name": "CourseAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "studentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "StudentAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "studentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "StudentEnrolled",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "teacherId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "TeacherAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "teacherId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "TeacherAssignedToCourse",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        }
+      ],
+      "name": "addCourse",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "_walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "addStudent",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "_walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "addTeacher",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_teacherId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "assignTeacherToCourse",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "attendanceMarked",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "attendanceRecords",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "courses",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "assignedTeacherId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bool",
+          "name": "exists",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "enrollStudent",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "_input",
+          "type": "string"
+        }
+      ],
+      "name": "generateId",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getCourseDetails",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "id",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "assignedTeacherId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.Course",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getEnrolledStudentsForCourse",
+      "outputs": [
+        {
+          "internalType": "bytes32[]",
+          "name": "",
+          "type": "bytes32[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getMyAssignedCourses",
+      "outputs": [
+        {
+          "internalType": "bytes32[]",
+          "name": "",
+          "type": "bytes32[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getMyAttendancePercentage",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "percentage",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_date",
+          "type": "uint256"
+        }
+      ],
+      "name": "getMyAttendanceStatus",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "marked",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getMyEnrolledCourses",
+      "outputs": [
+        {
+          "internalType": "bytes32[]",
+          "name": "",
+          "type": "bytes32[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getStudentAttendancePercentage",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "percentage",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_date",
+          "type": "uint256"
+        }
+      ],
+      "name": "getStudentAttendanceStatus",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "marked",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getStudentDetails",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "id",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "passwordHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32[]",
+              "name": "enrolledCourses",
+              "type": "bytes32[]"
+            },
+            {
+              "internalType": "address",
+              "name": "walletAddress",
+              "type": "address"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.Student",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_teacherId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getTeacherDetails",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "id",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "passwordHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32[]",
+              "name": "assignedCourses",
+              "type": "bytes32[]"
+            },
+            {
+              "internalType": "address",
+              "name": "walletAddress",
+              "type": "address"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.Teacher",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isAssigned",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isEnrolled",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_date",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "_isPresent",
+          "type": "bool"
+        }
+      ],
+      "name": "markAttendance",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "presentAttendanceDays",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "studentAddressToId",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "students",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "exists",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "studentsInCourse",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "teacherAddressToId",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "teachers",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "exists",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "totalAttendanceDays",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+        ]; // <-- PASTE YOUR ABI HERE
+
+        let provider;
+        let signer;
+        let contract;
+        let currentAccount = null;
+        let teacherDetails = null;
+
+        // --- DOM Elements ---
+        const connectWalletBtn = document.getElementById('connectWalletBtn');
+        const walletStatus = document.getElementById('walletStatus');
+        const teacherInfoDiv = document.getElementById('teacherInfo');
+        const teacherNameSpan = document.getElementById('teacherName');
+        const teacherIdSpan = document.getElementById('teacherId');
+        const teacherWalletSpan = document.getElementById('teacherWallet');
+        const attendanceActionsDiv = document.getElementById('attendanceActions');
+        const viewAttendanceSectionDiv = document.getElementById('viewAttendanceSection');
+        const markAttendanceSectionDiv = document.getElementById('markAttendanceSection');
+        const statusMessageDiv = document.getElementById('statusMessage');
+
+        // Mark Attendance Elements
+        const courseSelectMark = document.getElementById('courseSelectMark');
+        const attendanceDateMark = document.getElementById('attendanceDateMark');
+        const loadStudentsBtn = document.getElementById('loadStudentsBtn');
+        const studentsTableBody = document.getElementById('studentsTableBody');
+        const markAttendanceBtn = document.getElementById('markAttendanceBtn');
+        const markCourseNameSpan = document.getElementById('markCourseName');
+        const markDateSpan = document.getElementById('markDate');
+
+        // View Attendance Elements
+        const courseSelectView = document.getElementById('courseSelectView');
+        const attendanceDateView = document.getElementById('attendanceDateView');
+        const viewMarkSheetBtn = document.getElementById('viewMarkSheetBtn'); // UPDATED ID
+        const viewAttendanceResultDiv = document.getElementById('viewAttendanceResult');
+        const viewSheetCourseName = document.getElementById('viewSheetCourseName'); // New span
+        const viewSheetDate = document.getElementById('viewSheetDate'); // New span
+        const viewSheetTableBody = document.getElementById('viewSheetTableBody'); // New table body
+
+        // --- Utility Functions ---
+        function showStatus(message, type = 'info') {
+            statusMessageDiv.textContent = message;
+            statusMessageDiv.className = `status ${type}`; // Reset classes and add new type
+            statusMessageDiv.classList.remove('hidden');
+            console.log(`Status (${type}): ${message}`);
+            if (type === 'error') {
+                console.error(message);
+            }
+        }
+
+        function clearStatus() {
+            statusMessageDiv.textContent = '';
+            statusMessageDiv.classList.add('hidden');
+            statusMessageDiv.className = 'status hidden'; // Reset classes
+        }
+
+        function shortenId(id) {
+            if (!id || id.length < 10) return id;
+            return `${id.substring(0, 6)}...${id.substring(id.length - 4)}`;
+        }
+
+        function formatDateToUint(dateStr) { // YYYY-MM-DD
+            if (!dateStr) return 0;
+            return parseInt(dateStr.replace(/-/g, ''), 10); // Convert YYYY-MM-DD to YYYYMMDD uint
+        }
+
+        function formatUintToDateString(dateUint) { // YYYYMMDD
+            if (!dateUint || dateUint === 0) return "N/A";
+            const dateStr = dateUint.toString();
+            if (dateStr.length !== 8) return "Invalid Date";
+            return `${dateStr.substring(0, 4)}-${dateStr.substring(4, 6)}-${dateStr.substring(6, 8)}`;
+        }
+
+        // --- Wallet and Contract Initialization ---
+        async function connectWallet() {
+            clearStatus();
+            showStatus("Connecting wallet...", "info");
+            if (typeof window.ethereum !== 'undefined') {
+                try {
+                    provider = new ethers.providers.Web3Provider(window.ethereum);
+                    const accounts = await provider.send("eth_requestAccounts", []);
+                    signer = provider.getSigner();
+                    contract = new ethers.Contract(contractAddress, contractABI, signer);
+                    currentAccount = accounts[0];
+
+                    walletStatus.textContent = `Wallet Status: Connected (${shortenId(currentAccount)})`;
+                    connectWalletBtn.textContent = 'Wallet Connected';
+                    connectWalletBtn.disabled = true;
+                    showStatus("Wallet connected. Fetching teacher details...", "success");
+
+                    await initializeTeacherDashboard();
+
+                    // Listen for account changes
+                    window.ethereum.on('accountsChanged', handleAccountsChanged);
+                    // Listen for network changes
+                    window.ethereum.on('chainChanged', handleChainChanged);
+
+                } catch (error) {
+                    console.error("Wallet connection error:", error);
+                    showStatus(`Error connecting wallet: ${error.message || 'User rejected connection.'}`, "error");
+                    walletStatus.textContent = 'Wallet Status: Connection Failed';
+                    connectWalletBtn.disabled = false;
+                    connectWalletBtn.textContent = 'Connect Wallet';
+                }
+            } else {
+                showStatus('MetaMask is not installed. Please install it to use this application.', 'error');
+                walletStatus.textContent = 'Wallet Status: MetaMask Not Found';
+            }
+        }
+
+        function handleAccountsChanged(accounts) {
+            if (accounts.length === 0) {
+                // MetaMask is locked or the user has disconnected all accounts
+                console.log('Please connect to MetaMask.');
+                resetUI();
+                showStatus('Wallet disconnected or locked.', 'error');
+            } else if (accounts[0] !== currentAccount) {
+                currentAccount = accounts[0];
+                console.log('Account changed to:', currentAccount);
+                showStatus(`Account changed to ${shortenId(currentAccount)}. Re-initializing...`, 'info');
+                resetUI(); // Reset UI before re-initializing
+                connectWallet(); // Re-run connection and initialization logic
+            }
+        }
+
+        function handleChainChanged(_chainId) {
+            // Reload the page to ensure correct network context
+            console.log('Network changed. Reloading page...');
+            showStatus('Network changed. Please reconnect wallet if necessary.', 'info');
+            window.location.reload();
+        }
+
+        function resetUI() {
+            // Reset teacher info
+            teacherInfoDiv.classList.add('hidden');
+            teacherNameSpan.textContent = 'Loading...';
+            teacherIdSpan.textContent = 'Loading...';
+            teacherWalletSpan.textContent = 'Loading...';
+
+            // Reset Mark Attendance section
+            attendanceActionsDiv.classList.add('hidden');
+            courseSelectMark.innerHTML = '<option value="">-- Select a Course --</option>';
+            courseSelectMark.disabled = true;
+            attendanceDateMark.value = '';
+            attendanceDateMark.disabled = true;
+            loadStudentsBtn.disabled = true;
+            markAttendanceSectionDiv.classList.add('hidden');
+            studentsTableBody.innerHTML = '<tr class="loading-text"><td colspan="3"><i>Load students first.</i></td></tr>';
+            markAttendanceBtn.disabled = true;
+
+            // Reset View Attendance section
+            viewAttendanceSectionDiv.classList.add('hidden');
+            courseSelectView.innerHTML = '<option value="">-- Select a Course --</option>';
+            courseSelectView.disabled = true;
+            attendanceDateView.value = '';
+            attendanceDateView.disabled = true;
+            viewMarkSheetBtn.disabled = true;
+            viewAttendanceResultDiv.classList.add('hidden');
+            viewSheetTableBody.innerHTML = '<tr class="loading-text"><td colspan="3"><i>Select course and date, then click "View Marksheet".</i></td></tr>'; // Reset table
+
+            // Reset wallet button and status
+            connectWalletBtn.disabled = false;
+            connectWalletBtn.textContent = 'Connect Wallet';
+            walletStatus.textContent = 'Wallet Status: Not Connected';
+            currentAccount = null;
+            teacherDetails = null;
+            contract = null;
+            signer = null;
+            provider = null;
+            clearStatus();
+        }
+
+
+        async function initializeTeacherDashboard() {
+            if (!contract || !signer) {
+                showStatus("Contract not initialized.", "error");
+                return;
+            }
+            try {
+                showStatus("Fetching teacher details...", "info");
+                // Step 1: Get the teacher ID using the connected wallet address
+                // CORRECTED LINE: Use the public mapping getter 'teacherAddressToId'
+                const teacherId = await contract.teacherAddressToId(currentAccount);
+
+                // Check if a valid teacher ID was returned (assuming 0x0 is invalid)
+                const zeroBytes32 = "0x0000000000000000000000000000000000000000000000000000000000000000";
+                if (!teacherId || teacherId === zeroBytes32) {
+                     throw new Error("Connected wallet is not registered as a teacher or ID not found.");
+                }
+
+                // Step 2: Get the teacher details using the obtained ID
+                const teacherData = await contract.getTeacherDetails(teacherId);
+
+                if (!teacherData || !teacherData.exists) {
+                    // This case might be redundant if getTeacherIdByWallet already checked,
+                    // but good for robustness.
+                    throw new Error("Teacher details not found for the registered ID.");
+                }
+
+                // Store details and update UI
+                teacherDetails = {
+                    id: teacherId, // Use the ID fetched in step 1
+                    name: teacherData.name,
+                    wallet: currentAccount // We already have this
+                };
+
+                teacherNameSpan.textContent = teacherDetails.name;
+                teacherIdSpan.textContent = shortenId(teacherDetails.id); // Display shortened ID
+                teacherWalletSpan.textContent = shortenId(teacherDetails.wallet);
+                teacherInfoDiv.classList.remove('hidden');
+
+                showStatus("Teacher details loaded successfully.", "success");
+
+                // Enable actions now that teacher is verified
+                attendanceActionsDiv.classList.remove('hidden');
+                viewAttendanceSectionDiv.classList.remove('hidden');
+                courseSelectMark.disabled = false;
+                attendanceDateMark.disabled = false;
+                loadStudentsBtn.disabled = false; // Enable loading students initially
+                courseSelectView.disabled = false;
+                attendanceDateView.disabled = false;
+                viewMarkSheetBtn.disabled = false; // Enable view button initially
+
+                // Load assigned courses
+                await loadAssignedCourses();
+
+            } catch (error) {
+                console.error("Error initializing dashboard:", error);
+                // Try to parse Solidity revert reason
+                const reason = error.reason || (error.data ? contract.interface.parseError(error.data)?.name : null) || error.message;
+                // Provide a more specific error message based on the logic above
+                if (reason && reason.includes("not registered")) {
+                     showStatus(`Error: ${reason}`, "error");
+                } else {
+                    showStatus(`Error initializing dashboard: ${reason}. Ensure the connected wallet is a registered teacher.`, "error");
+                }
+                 // Keep N/A if fetch fails but wallet connected
+                 teacherWalletSpan.textContent = shortenId(currentAccount);
+                 teacherNameSpan.textContent = "N/A (Fetch Failed)";
+                 teacherIdSpan.textContent = "N/A";
+                 teacherInfoDiv.classList.remove('hidden'); // Show wallet at least
+
+                // Disable sections if initialization fails critically
+                attendanceActionsDiv.classList.add('hidden');
+                viewAttendanceSectionDiv.classList.add('hidden');
+            }
+        }
+
+        async function loadAssignedCourses() {
+            if (!contract) return;
+            showStatus("Loading assigned courses...", "info");
+            try {
+                const assignedCourseIds = await contract.getMyAssignedCourses();
+                console.log("Assigned Course IDs:", assignedCourseIds);
+
+                // Clear existing options (keep the placeholder)
+                courseSelectMark.innerHTML = '<option value="">-- Select a Course --</option>';
+                courseSelectView.innerHTML = '<option value="">-- Select a Course --</option>';
+
+                if (assignedCourseIds.length === 0) {
+                    showStatus("No courses assigned to this teacher account.", "info");
+                    return;
+                }
+
+                // Fetch details for each course
+                const coursePromises = assignedCourseIds.map(id => contract.getCourseDetails(id));
+                const courses = await Promise.all(coursePromises);
+
+                courses.forEach(course => {
+                    if (course.exists) {
+                        const optionMark = document.createElement('option');
+                        optionMark.value = course.id;
+                        optionMark.textContent = `${course.name} (${shortenId(course.id)})`;
+                        courseSelectMark.appendChild(optionMark);
+
+                        const optionView = document.createElement('option');
+                        optionView.value = course.id;
+                        optionView.textContent = `${course.name} (${shortenId(course.id)})`;
+                        courseSelectView.appendChild(optionView);
+                    }
+                });
+                showStatus("Assigned courses loaded.", "success");
+                // Enable buttons that depend on course selection
+                updateButtonStates();
+
+            } catch (error) {
+                console.error("Error loading assigned courses:", error);
+                showStatus(`Error loading courses: ${error.message}`, "error");
+            }
+        }
+
+        // --- Mark Attendance Logic ---
+
+        function updateButtonStates() {
+            const courseMarkSelected = courseSelectMark.value !== "";
+            const dateMarkSelected = attendanceDateMark.value !== "";
+            loadStudentsBtn.disabled = !(courseMarkSelected && dateMarkSelected)
+
+            const courseViewSelected = courseSelectView.value !== "";
+            const dateViewSelected = attendanceDateView.value !== "";
+
+            viewMarkSheetBtn.disabled = !(courseViewSelected && dateViewSelected);
+        }
+
+        async function loadStudentsForDate() {
+            clearStatus();
+            const courseId = courseSelectMark.value;
+            const dateStr = attendanceDateMark.value; // YYYY-MM-DD
+            if (!courseId || !dateStr) {
+                showStatus("Please select both a course and a date.", "error");
+                return;
+            }
+            const dateUint = formatDateToUint(dateStr);
+            const courseName = courseSelectMark.options[courseSelectMark.selectedIndex].text;
+
+            showStatus(`Loading students for ${courseName} on ${dateStr}...`, "info");
+            loadStudentsBtn.disabled = true;
+            markAttendanceBtn.disabled = true; // Disable submit while loading
+            studentsTableBody.innerHTML = '<tr class="loading-text"><td colspan="3"><i>Loading students...</i></td></tr>'; // Clear previous/loading state
+            markAttendanceSectionDiv.classList.remove('hidden');
+            markCourseNameSpan.textContent = courseName;
+            markDateSpan.textContent = dateStr;
+
+
+            try {
+                const studentIds = await contract.getEnrolledStudentsForCourse(courseId);
+                console.log("Enrolled Student IDs:", studentIds);
+
+                if (studentIds.length === 0) {
+                    studentsTableBody.innerHTML = '<tr class="loading-text"><td colspan="3"><i>No students enrolled in this course.</i></td></tr>';
+                    showStatus("No students found for this course.", "info");
+                    markAttendanceBtn.disabled = true; // Keep disabled if no students
+                    return;
+                }
+
+                // Fetch details and attendance status for each student concurrently
+                const studentPromises = studentIds.map(async (studentId) => {
+                    try {
+                        const studentDetails = await contract.getStudentDetails(studentId);
+                        // Use getStudentAttendanceStatus (teacher calling for a student)
+                        const attendanceStatus = await contract.getStudentAttendanceStatus(studentId, courseId, dateUint);
+                        return {
+                            id: studentId,
+                            name: studentDetails.name,
+                            isPresent: attendanceStatus.isPresent,
+                            marked: attendanceStatus.marked,
+                            exists: studentDetails.exists
+                        };
+                    } catch (innerError) {
+                        console.error(`Failed to fetch details/status for student ${shortenId(studentId)}:`, innerError);
+                        return { id: studentId, name: "Error Loading", isPresent: false, marked: false, exists: false, error: true }; // Mark as error
+                    }
+                });
+
+                const studentsData = await Promise.all(studentPromises);
+
+                // Clear loading message
+                studentsTableBody.innerHTML = '';
+
+                let hasStudentsToMark = false;
+                studentsData.forEach(student => {
+                    if (!student.exists || student.error) {
+                         const row = studentsTableBody.insertRow();
+                         const cell1 = row.insertCell(0);
+                         const cell2 = row.insertCell(1);
+                         const cell3 = row.insertCell(2);
+                         cell1.textContent = shortenId(student.id);
+                         cell2.textContent = student.name || (student.error ? "Error Loading" : "N/A");
+                         cell3.textContent = student.error ? "Error" : "Not Found";
+                         cell3.style.color = "red";
+                         return; // Skip adding checkbox etc.
+                    }
+
+                    const row = studentsTableBody.insertRow();
+                    const cell1 = row.insertCell(0); // Student ID (Short)
+                    const cell2 = row.insertCell(1); // Student Name
+                    const cell3 = row.insertCell(2); // Checkbox + Status
+
+                    cell1.textContent = shortenId(student.id);
+                    cell1.dataset.studentId = student.id; // Store full ID here
+
+                    cell2.textContent = student.name;
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'attendance-checkbox';
+                    checkbox.checked = student.isPresent; // Pre-check if already marked present
+                    checkbox.disabled = student.marked; // Disable if already marked for the day
+
+                    const statusSpan = document.createElement('span');
+                    statusSpan.className = 'marked-status';
+                    if (student.marked) {
+                        statusSpan.textContent = student.isPresent ? '(Marked Present)' : '(Marked Absent)';
+                        statusSpan.classList.add(student.isPresent ? 'present' : 'absent');
+                    } else {
+                        statusSpan.textContent = '(Unmarked)';
+                        statusSpan.classList.add('unmarked');
+                        hasStudentsToMark = true; // Enable submit button if at least one is unmarked
+                    }
+
+                    cell3.appendChild(checkbox);
+                    cell3.appendChild(statusSpan); // Add status text below checkbox
+                });
+
+                markAttendanceBtn.disabled = !hasStudentsToMark; // Enable submit only if there are unmarked students
+                showStatus(`Loaded ${studentsData.length} students. ${hasStudentsToMark ? 'Ready to mark.' : 'All marked for this date.'}`, "success");
+
+            } catch (error) {
+                console.error("Error loading students:", error);
+                showStatus(`Error loading students: ${error.message}`, "error");
+                studentsTableBody.innerHTML = `<tr class="loading-text"><td colspan="3"><i>Error loading students. See console.</i></td></tr>`;
+                markAttendanceBtn.disabled = true;
+            } finally {
+                loadStudentsBtn.disabled = false; // Re-enable load button
+            }
+        }
+
+        async function markAttendance() {
+            const courseId = courseSelectMark.value;
+            const dateStr = attendanceDateMark.value;
+            if (!courseId || !dateStr) {
+                showStatus("Course or date not selected.", "error");
+                return;
+            }
+            const dateUint = formatDateToUint(dateStr);
+
+            const rows = studentsTableBody.querySelectorAll('tr');
+            if (rows.length === 0 || rows[0].classList.contains('loading-text')) {
+                 showStatus("No students loaded or table is empty.", "info");
+                 return;
+            }
+
+            markAttendanceBtn.disabled = true;
+            loadStudentsBtn.disabled = true; // Prevent reloading while submitting
+            showStatus("Submitting attendance...", "info");
+
+            let successCount = 0;
+            let errorCount = 0;
+            const promises = [];
+
+            rows.forEach(row => {
+                const studentIdCell = row.cells[0];
+                const checkboxCell = row.cells[2];
+                const checkbox = checkboxCell.querySelector('input[type="checkbox"]');
+                const statusSpan = checkboxCell.querySelector('.marked-status');
+
+                // Only process rows with valid checkboxes that are NOT disabled (i.e., not already marked)
+                if (!checkbox || checkbox.disabled || !studentIdCell.dataset.studentId) {
+                    return; // Skip already marked or invalid rows
+                }
+
+                const studentId = studentIdCell.dataset.studentId;
+                const isPresent = checkbox.checked;
+
+                promises.push(
+                    contract.markAttendance(studentId, courseId, dateUint, isPresent)
+                        .then(tx => {
+                             console.log(`Transaction sent for ${shortenId(studentId)}:`, tx.hash);
+                             showStatus(`Submitting for ${shortenId(studentId)}... waiting for confirmation...`, 'info');
+                             return tx.wait(); // Wait for transaction confirmation
+                         })
+                        .then((receipt) => {
+                            successCount++;
+                            console.log(`Attendance marked successfully for ${shortenId(studentId)}`, receipt);
+                            // Update UI for this student immediately
+                            checkbox.disabled = true;
+                            statusSpan.textContent = isPresent ? '(Marked Present)' : '(Marked Absent)';
+                            statusSpan.className = `marked-status ${isPresent ? 'present' : 'absent'}`;
+                        })
+                        .catch(err => {
+                            errorCount++;
+                            console.error(`Error marking attendance for ${shortenId(studentId)}:`, err);
+                            // Optionally update UI to show error for this student
+                            statusSpan.textContent = '(Error Submitting)';
+                            statusSpan.style.color = 'red';
+                        })
+                );
+            });
+
+            if (promises.length === 0) {
+                 showStatus("No unmarked students to submit.", "info");
+                 markAttendanceBtn.disabled = true; // Should already be, but ensure it
+                 loadStudentsBtn.disabled = false;
+                 return;
+            }
+
+            try {
+                await Promise.all(promises); // Wait for all marking operations to settle
+
+                if (errorCount > 0) {
+                     showStatus(`Attendance submission complete. ${successCount} successful, ${errorCount} failed. Check console for details.`, "error");
+                } else {
+                     showStatus(`Attendance submitted successfully for ${successCount} students.`, "success");
+                }
+                 // After submission, the submit button should remain disabled as all processed students are now marked.
+                 markAttendanceBtn.disabled = true;
+
+            } catch (error) {
+                // This catch is less likely needed due to individual catches, but good practice
+                console.error("Unexpected error during Promise.all for attendance submission:", error);
+                showStatus("An unexpected error occurred during bulk submission. Check console.", "error");
+            } finally {
+                 loadStudentsBtn.disabled = false; // Re-enable load button
+            }
+        }
+
+
+        // --- View Attendance Logic ---
+
+        async function viewMarkSheet() {
+            clearStatus();
+            const courseId = courseSelectView.value;
+            const dateStr = attendanceDateView.value; // YYYY-MM-DD
+
+            if (!courseId || !dateStr) {
+                showStatus("Please select both a course and a date.", "error");
+                return;
+            }
+            const dateUint = formatDateToUint(dateStr);
+            const courseName = courseSelectView.options[courseSelectView.selectedIndex].text;
+
+            showStatus(`Loading marksheet for ${courseName} on ${dateStr}...`, "info");
+            viewMarkSheetBtn.disabled = true;
+            viewAttendanceResultDiv.classList.remove('hidden'); // Show the results area
+            viewSheetCourseName.textContent = courseName;
+            viewSheetDate.textContent = dateStr;
+            viewSheetTableBody.innerHTML = '<tr class="loading-text"><td colspan="3"><i>Loading attendance data...</i></td></tr>'; // Clear previous/loading state
+
+            try {
+                // 1. Get all enrolled students for the course
+                const studentIds = await contract.getEnrolledStudentsForCourse(courseId);
+                console.log("Enrolled Student IDs for View:", studentIds);
+
+                if (studentIds.length === 0) {
+                    viewSheetTableBody.innerHTML = '<tr class="loading-text"><td colspan="3"><i>No students enrolled in this course.</i></td></tr>';
+                    showStatus("No students found for this course.", "info");
+                    return;
+                }
+
+                // 2. Fetch details and attendance status for each student concurrently
+                const studentDataPromises = studentIds.map(async (studentId) => {
+                    try {
+                        const details = await contract.getStudentDetails(studentId);
+                        const status = await contract.getStudentAttendanceStatus(studentId, courseId, dateUint);
+                        return {
+                            id: studentId,
+                            name: details.name,
+                            isPresent: status.isPresent,
+                            marked: status.marked,
+                            error: null
+                        };
+                    } catch (innerError) {
+                        console.error(`Error fetching data for student ${studentId}:`, innerError);
+                        return { id: studentId, name: "Error Loading Name", isPresent: false, marked: false, error: innerError.message };
+                    }
+                });
+
+                const studentsData = await Promise.all(studentDataPromises);
+
+                // 3. Populate the table
+                viewSheetTableBody.innerHTML = ''; // Clear loading row
+                if (studentsData.length === 0) { // Double check after promises resolve
+                     viewSheetTableBody.innerHTML = '<tr class="loading-text"><td colspan="3"><i>No student data loaded.</i></td></tr>';
+                     return;
+                }
+
+                studentsData.forEach(student => {
+                    const row = viewSheetTableBody.insertRow();
+                    const cell1 = row.insertCell(0); // Student ID (Short)
+                    const cell2 = row.insertCell(1); // Student Name
+                    const cell3 = row.insertCell(2); // Status
+
+                    cell1.textContent = shortenId(student.id);
+                    cell2.textContent = student.name || "N/A"; // Handle potential loading errors
+
+                    if (student.error) {
+                        cell3.textContent = "Error";
+                        cell3.style.color = "red";
+                    } else if (student.marked) {
+                        cell3.textContent = student.isPresent ? 'Present' : 'Absent';
+                        cell3.style.color = student.isPresent ? 'green' : 'red';
+                    } else {
+                        cell3.textContent = 'Unmarked';
+                        cell3.style.color = 'orange';
+                    }
+                });
+
+                showStatus(`Loaded marksheet for ${studentsData.length} students.`, "success");
+
+            } catch (error) {
+                console.error("Error loading marksheet:", error);
+                const reason = error.reason || (error.data ? contract.interface.parseError(error.data)?.name : null) || error.message;
+                showStatus(`Error loading marksheet: ${reason}`, "error");
+                viewSheetTableBody.innerHTML = `<tr class="loading-text"><td colspan="3"><i>Error loading data. See console.</i></td></tr>`;
+            } finally {
+                viewMarkSheetBtn.disabled = false; // Re-enable button
+            }
+        }
+
+    // --- Helper Functions ---
+    function extractRevertReason(error) {
+        // Ethers v5 specific error handling
+        if (error.error && error.error.message) { // Check for nested error object common in JSON-RPC errors
+            const match = error.error.message.match(/reverted with reason string '(.*?)'/);
+            if (match && match[1]) {
+                return match[1];
+            }
+            // Handle Hardhat Network's specific error format
+             const hardhatMatch = error.error.message.match(/Error: Transaction reverted: (.*?)\s*$/);
+             if (hardhatMatch && hardhatMatch[1]) {
+                 return hardhatMatch[1];
+             }
+        }
+        if (error.reason) { // Direct reason string
+            return error.reason;
+        }
+        if (error.data && error.data.message) { // Another common pattern
+             const match = error.data.message.match(/reverted with reason string '(.*?)'/);
+             if (match && match[1]) {
+                 return match[1];
+             }
+        }
+        if (error.message) { // Fallback to general message
+            const match = error.message.match(/reverted with reason string '(.*?)'/);
+             if (match && match[1]) {
+                 return match[1];
+             }
+             // Check for execution reverted without specific string
+             if (error.message.includes("execution reverted")) {
+                 return "Transaction reverted without a specific reason.";
+             }
+        }
+        return null; // No specific reason found
+    }
+
+
+    // --- Event Listeners ---
+    connectWalletBtn.addEventListener('click', connectWallet);
+    loadStudentsBtn.addEventListener('click', loadStudentsForDate);
+    markAttendanceBtn.addEventListener('click', markAttendance);
+    viewMarkSheetBtn.addEventListener('click', viewMarkSheet);
+
+    // Enable load students button when course and date are selected
+    courseSelectMark.addEventListener('change', updateButtonStates);
+    attendanceDateMark.addEventListener('change', updateButtonStates);
+
+        // Enable view marksheet button when course and date are selected (View Attendance)
+    courseSelectView.addEventListener('change', updateButtonStates);
+    attendanceDateView.addEventListener('change', updateButtonStates);
+
+     document.addEventListener('DOMContentLoaded', () => {
+            resetUI(); // Start with a clean state
+            // Try to connect automatically if already permitted (optional)
+            // connectWallet(true);
+        });
+
+        // Handle account changes
+        if (window.ethereum) {
+            window.ethereum.on('accountsChanged', (accounts) => {
+                console.log('Wallet account changed:', accounts);
+                showStatus('Wallet account changed. Please reconnect if necessary.', 'info');
+                resetUI(); // Reset UI on account change
+                // Optionally, try to reconnect automatically: connectWallet(true);
+            });
+
+            window.ethereum.on('chainChanged', (chainId) => {
+                console.log('Network changed:', chainId);
+                showStatus('Network changed. Please ensure you are on the correct network and reconnect.', 'error');
+                resetUI(); // Reset UI on network change
+            });
+        }
+
+
+    </script>
+</body>
+</html>

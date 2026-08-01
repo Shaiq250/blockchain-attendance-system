@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Attendance System</title>
+    <style>
+      body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          background: linear-gradient(135deg, #f0f4ff 0%, #f8f9ff 100%);
+          min-height: 100vh;
+          color: #2d3748;
+          line-height: 1.6;
+      }
+  
+      .container {
+          background: rgba(255, 255, 255, 0.9);
+          backdrop-filter: blur(10px);
+          padding: 2rem;
+          border-radius: 1.5rem;
+          box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+          max-width: 1000px;
+          margin: 2rem auto;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+  
+      h1, h2, h3 {
+          color: #2d3748;
+          margin-bottom: 1.5rem;
+          font-weight: 600;
+          text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      }
+  
+      h1 {
+          font-size: 2.5rem;
+          color: #4a5568;
+          border-bottom: 2px solid #e2e8f0;
+          padding-bottom: 1rem;
+          margin-bottom: 2rem;
+      }
+  
+      .info-section, .action-section {
+          background: rgba(255, 255, 255, 0.7);
+          border-radius: 1rem;
+          padding: 1.5rem;
+          margin-bottom: 2rem;
+          transition: transform 0.2s ease;
+          border: 1px solid rgba(237, 242, 247, 0.3);
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      }
+  
+      .info-section:hover, .action-section:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(113, 128, 150, 0.1);
+      }
+  
+      button {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 0.8rem 1.5rem;
+          border: none;
+          border-radius: 0.75rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+      }
+  
+      button:hover:not(:disabled) {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+  
+      button:disabled {
+          opacity: 0.7;
+          background: linear-gradient(135deg, #c3dafe 0%, #e9d8fd 100%);
+          cursor: not-allowed;
+      }
+  
+      #connectWalletBtn {
+          background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      }
+  
+      ul {
+          list-style: none;
+          padding: 0;
+          margin: 1rem 0;
+      }
+  
+      li {
+          background: rgba(255, 255, 255, 0.9);
+          margin-bottom: 0.5rem;
+          padding: 1rem;
+          border-radius: 0.75rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border: 1px solid rgba(237, 242, 247, 0.5);
+          transition: transform 0.2s ease;
+      }
+  
+      li:hover {
+          transform: translateX(5px);
+      }
+  
+      .status-present {
+          color: #38a169;
+          background: rgba(154, 230, 180, 0.2);
+          padding: 0.25rem 0.75rem;
+          border-radius: 0.5rem;
+      }
+  
+      .status-absent {
+          color: #c53030;
+          background: rgba(252, 129, 129, 0.2);
+          padding: 0.25rem 0.75rem;
+          border-radius: 0.5rem;
+      }
+  
+      select, input[type="date"] {
+          padding: 0.8rem;
+          border: 2px solid #e2e8f0;
+          border-radius: 0.75rem;
+          background: white;
+          transition: all 0.3s ease;
+          width: 100%;
+          max-width: 300px;
+          font-size: 1rem;
+      }
+  
+      select:focus, input[type="date"]:focus {
+          border-color: #667eea;
+          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+  
+      .status {
+          padding: 1rem;
+          border-radius: 0.75rem;
+          margin: 1rem 0;
+          background: rgba(255, 255, 255, 0.9);
+          backdrop-filter: blur(5px);
+          border: 1px solid rgba(237, 242, 247, 0.5);
+      }
+  
+      .status.success {
+          background: rgba(198, 246, 213, 0.9);
+          border-color: #9ae6b4;
+      }
+  
+      .status.error {
+          background: rgba(254, 215, 215, 0.9);
+          border-color: #fc8181;
+      }
+  
+      .status.info {
+          background: rgba(226, 227, 229, 0.9);
+          border-color: #d6d8db;
+      }
+  
+      .hidden {
+          display: none;
+      }
+  
+      #allAttendanceResults {
+          margin-top: 2rem;
+          background: rgba(255, 255, 255, 0.8);
+          border-radius: 1rem;
+          padding: 1.5rem;
+      }
+  </style>
+    <!-- Include ethers.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Student Dashboard</h1>
+
+        <button id="connectWalletBtn">Connect Wallet</button>
+        <div id="walletInfo" class="info-section">
+            <p><strong>Wallet Status:</strong> <span id="walletStatus">Not Connected</span></p>
+            <p><strong>Wallet Address:</strong> <span id="walletAddress">N/A</span></p>
+        </div>
+
+        <div id="studentDetails" class="info-section hidden">
+            <h2>My Information</h2>
+            <p><strong>Name:</strong> <span id="studentName">Loading...</span></p>
+            <p><strong>Student ID (Short):</strong> <span id="studentId">Loading...</span></p>
+             <p><strong>Full Student ID:</strong> <span id="fullStudentId" style="font-size: 0.8em; color: #666;">N/A</span></p>
+        </div>
+
+        <div id="courseInfo" class="action-section hidden">
+            <h2>My Enrolled Courses</h2>
+            <ul id="enrolledCoursesList">
+                <li>Loading courses...</li>
+            </ul>
+        </div>
+
+        <div id="attendanceChecker" class="action-section hidden">
+          <h2>Check Attendance</h2>
+          <div>
+              <label for="courseSelectCheck">Select Course:</label>
+              <select id="courseSelectCheck" disabled>
+                  <option value="">-- Select a Course --</option>
+                  <!-- Options populated dynamically -->
+              </select>
+          </div>
+          <div>
+              <label for="attendanceDate">Select Date (for single check):</label>
+              <input type="date" id="attendanceDate" disabled>
+              <button id="checkStatusBtn" disabled>Check Status for Date</button>
+              <button id="checkAllStatusBtn" disabled>View All Attendance</button> <!-- Added Button -->
+          </div>
+          <p><strong>Status for selected date:</strong> <span id="attendanceStatusResult">N/A</span></p>
+
+          <!-- Added Area for All Dates -->
+          <div id="allAttendanceResults" class="hidden">
+              <h3>All Attendance Records for <span id="allAttendanceCourseName"></span></h3>
+              <ul id="allAttendanceList">
+                  <!-- Attendance records will be listed here -->
+              </ul>
+          </div>
+      </div>
+
+        <div id="attendancePercentage" class="action-section hidden">
+            <h2>Check Attendance Percentage</h2>
+            <div>
+                <label for="courseSelectPercent">Select Course:</label>
+                <select id="courseSelectPercent" disabled>
+                    <option value="">-- Select a Course --</option>
+                    <!-- Options populated dynamically -->
+                </select>
+            </div>
+            <button id="checkPercentBtn" disabled>Check Percentage</button>
+            <p><strong>Overall Percentage for selected course:</strong> <span id="attendancePercentResult">N/A</span>%</p>
+        </div>
+
+        <div id="statusMessage" class="status hidden"></div>
+    </div>
+
+    <script>
+      // --- Contract Interaction Setup ---
+      const contractAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3"; // Replace with your deployed contract address
+      // IMPORTANT: Define your contractABI variable here, including the new 'getAllMyAttendanceForCourse' function
+      const contractABI = [
+      {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "teacherId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "studentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "date",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        }
+      ],
+      "name": "AttendanceMarked",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "name": "CourseAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "studentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "StudentAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "studentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "StudentEnrolled",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "teacherId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "TeacherAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "teacherId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "TeacherAssignedToCourse",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        }
+      ],
+      "name": "addCourse",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "_walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "addStudent",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "_walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "addTeacher",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_teacherId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "assignTeacherToCourse",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "attendanceMarked",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "attendanceRecords",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "courses",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "assignedTeacherId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bool",
+          "name": "exists",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "enrollStudent",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "_input",
+          "type": "string"
+        }
+      ],
+      "name": "generateId",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getAllMyAttendanceForCourse",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "date",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bool",
+              "name": "isPresent",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.AttendanceRecord[]",
+          "name": "",
+          "type": "tuple[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getCourseDetails",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "id",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "assignedTeacherId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.Course",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getEnrolledStudentsForCourse",
+      "outputs": [
+        {
+          "internalType": "bytes32[]",
+          "name": "",
+          "type": "bytes32[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getMyAssignedCourses",
+      "outputs": [
+        {
+          "internalType": "bytes32[]",
+          "name": "",
+          "type": "bytes32[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getMyAttendancePercentage",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "percentage",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_date",
+          "type": "uint256"
+        }
+      ],
+      "name": "getMyAttendanceStatus",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "marked",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getMyEnrolledCourses",
+      "outputs": [
+        {
+          "internalType": "bytes32[]",
+          "name": "",
+          "type": "bytes32[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getStudentAttendancePercentage",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "percentage",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_date",
+          "type": "uint256"
+        }
+      ],
+      "name": "getStudentAttendanceStatus",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "marked",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getStudentDetails",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "id",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "passwordHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32[]",
+              "name": "enrolledCourses",
+              "type": "bytes32[]"
+            },
+            {
+              "internalType": "address",
+              "name": "walletAddress",
+              "type": "address"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.Student",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_teacherId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getTeacherDetails",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "id",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "passwordHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32[]",
+              "name": "assignedCourses",
+              "type": "bytes32[]"
+            },
+            {
+              "internalType": "address",
+              "name": "walletAddress",
+              "type": "address"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.Teacher",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isAssigned",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isEnrolled",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_date",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "_isPresent",
+          "type": "bool"
+        }
+      ],
+      "name": "markAttendance",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "presentAttendanceDays",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "studentAddressToId",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "studentCourseAttendance",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "date",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "students",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "exists",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "studentsInCourse",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "teacherAddressToId",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "teachers",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "exists",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "totalAttendanceDays",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+      ];
+
+      let provider;
+      let signer;
+      let contract;
+      let currentAccount = null;
+      let studentDetails = null; // To store { id, name }
+
+      // --- DOM Elements ---
+      const connectWalletBtn = document.getElementById('connectWalletBtn');
+      const walletStatusSpan = document.getElementById('walletStatus');
+      const walletAddressSpan = document.getElementById('walletAddress');
+      const studentDetailsDiv = document.getElementById('studentDetails');
+      const studentNameSpan = document.getElementById('studentName');
+      const studentIdSpan = document.getElementById('studentId');
+      const fullStudentIdSpan = document.getElementById('fullStudentId');
+      const courseInfoDiv = document.getElementById('courseInfo');
+      const enrolledCoursesList = document.getElementById('enrolledCoursesList');
+      const attendanceCheckerDiv = document.getElementById('attendanceChecker');
+      const courseSelectCheck = document.getElementById('courseSelectCheck');
+      const attendanceDateInput = document.getElementById('attendanceDate');
+      const checkStatusBtn = document.getElementById('checkStatusBtn');
+      const checkAllStatusBtn = document.getElementById('checkAllStatusBtn'); // New Button Element
+      const attendanceStatusResultSpan = document.getElementById('attendanceStatusResult');
+      const allAttendanceResultsDiv = document.getElementById('allAttendanceResults'); // New Results Area Element
+      const allAttendanceCourseNameSpan = document.getElementById('allAttendanceCourseName'); // Span for course name in all results
+      const allAttendanceList = document.getElementById('allAttendanceList'); // UL for all results
+      const attendancePercentageDiv = document.getElementById('attendancePercentage');
+      const courseSelectPercent = document.getElementById('courseSelectPercent');
+      const checkPercentBtn = document.getElementById('checkPercentBtn');
+      const attendancePercentResultSpan = document.getElementById('attendancePercentResult');
+      const statusMessageDiv = document.getElementById('statusMessage');
+
+      // --- Utility Functions ---
+      function showStatus(message, type = "info") {
+          statusMessageDiv.textContent = message;
+          statusMessageDiv.className = `status ${type}`; // Reset classes and add type
+          statusMessageDiv.classList.remove('hidden');
+          console.log(`Status (${type}): ${message}`);
+          // Hide after 5 seconds for success/info, keep error visible longer
+          if (type === 'success' || type === 'info') {
+              setTimeout(() => {
+                  statusMessageDiv.classList.add('hidden');
+              }, 5000);
+          }
+      }
+
+      function shortenId(id) {
+          if (!id || id.length < 10) return id;
+          return `${id.substring(0, 6)}...${id.substring(id.length - 4)}`;
+      }
+
+      // Converts blockchain timestamp (seconds) to YYYY-MM-DD
+      function formatTimestampToDate(timestampSeconds) {
+          if (!timestampSeconds || timestampSeconds.isZero()) return "Invalid Date";
+          // Convert BigNumber timestamp to number (ensure it's safe)
+          const tsNumber = Number(timestampSeconds.toString());
+          const date = new Date(tsNumber * 1000); // Convert seconds to milliseconds
+          const year = date.getFullYear();
+          const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Add 1 to month (0-indexed) and pad
+          const day = date.getDate().toString().padStart(2, '0');
+          return `${year}-${month}-${day}`;
+      }
+
+       // Converts YYYY-MM-DD date string to Unix timestamp (seconds)
+       function dateToTimestamp(dateString) {
+            if (!dateString) return null;
+            // Use UTC to avoid timezone issues when converting back on the contract side
+            const date = new Date(dateString + 'T00:00:00Z');
+            return Math.floor(date.getTime() / 1000);
+        }
+
+      // Reset UI elements to initial state
+      function resetUI() {
+          studentDetailsDiv.classList.add('hidden');
+          courseInfoDiv.classList.add('hidden');
+          attendanceCheckerDiv.classList.add('hidden');
+          attendancePercentageDiv.classList.add('hidden');
+          allAttendanceResultsDiv.classList.add('hidden'); // Hide all results area
+          studentNameSpan.textContent = 'Loading...';
+          studentIdSpan.textContent = 'Loading...';
+          fullStudentIdSpan.textContent = 'N/A';
+          enrolledCoursesList.innerHTML = '<li>Loading courses...</li>';
+          courseSelectCheck.innerHTML = '<option value="">-- Select a Course --</option>';
+          courseSelectPercent.innerHTML = '<option value="">-- Select a Course --</option>';
+          attendanceStatusResultSpan.textContent = 'N/A';
+          attendancePercentResultSpan.textContent = 'N/A';
+          allAttendanceList.innerHTML = ''; // Clear all results list
+          disableFormElements(true);
+      }
+
+      function disableFormElements(disabled) {
+          courseSelectCheck.disabled = disabled;
+          attendanceDateInput.disabled = disabled;
+          checkStatusBtn.disabled = disabled;
+          checkAllStatusBtn.disabled = disabled; // Disable/enable new button
+          courseSelectPercent.disabled = disabled;
+          checkPercentBtn.disabled = disabled;
+      }
+
+      // --- Core Logic ---
+
+      async function connectWallet() {
+          showStatus("Connecting wallet...", "info");
+          if (typeof window.ethereum !== 'undefined') {
+              try {
+                  provider = new ethers.providers.Web3Provider(window.ethereum);
+                  await provider.send("eth_requestAccounts", []);
+                  signer = provider.getSigner();
+                  currentAccount = await signer.getAddress();
+                  contract = new ethers.Contract(contractAddress, contractABI, signer);
+
+                  walletStatusSpan.textContent = 'Connected';
+                  walletAddressSpan.textContent = shortenId(currentAccount);
+                  connectWalletBtn.textContent = 'Wallet Connected';
+                  connectWalletBtn.disabled = true;
+                  showStatus("Wallet connected. Fetching student details...", "success");
+
+                  await initializeStudentDashboard();
+
+              } catch (error) {
+                  console.error("Wallet connection error:", error);
+                  showStatus(`Wallet connection failed: ${error.message}`, "error");
+                  walletStatusSpan.textContent = 'Connection Failed';
+                  walletAddressSpan.textContent = 'N/A';
+                  connectWalletBtn.textContent = 'Connect Wallet';
+                  connectWalletBtn.disabled = false;
+                  resetUI();
+              }
+          } else {
+              showStatus("MetaMask is not installed. Please install it to use this app.", "error");
+              walletStatusSpan.textContent = 'MetaMask Not Found';
+          }
+      }
+
+      async function initializeStudentDashboard() {
+          if (!contract || !signer) {
+              showStatus("Contract not initialized.", "error");
+              return;
+          }
+          try {
+              showStatus("Fetching student details...", "info");
+              // Use the public mapping getter for student address -> ID
+              const studentId = await contract.studentAddressToId(currentAccount);
+              const zeroBytes32 = "0x0000000000000000000000000000000000000000000000000000000000000000";
+
+              if (!studentId || studentId === zeroBytes32) {
+                  throw new Error("Connected wallet is not registered as a student.");
+              }
+
+              const details = await contract.getStudentDetails(studentId);
+              if (!details || !details.exists) {
+                  throw new Error("Student details not found for the registered ID.");
+              }
+
+              studentDetails = { id: studentId, name: details.name }; // Store details
+
+              studentNameSpan.textContent = studentDetails.name;
+              studentIdSpan.textContent = shortenId(studentDetails.id);
+              fullStudentIdSpan.textContent = studentDetails.id; // Show full ID
+              studentDetailsDiv.classList.remove('hidden');
+              showStatus("Student details loaded.", "success");
+
+              // Load enrolled courses
+              await loadEnrolledCourses();
+
+              // Enable sections
+              courseInfoDiv.classList.remove('hidden');
+              attendanceCheckerDiv.classList.remove('hidden');
+              attendancePercentageDiv.classList.remove('hidden');
+              disableFormElements(false); // Enable form elements
+
+          } catch (error) {
+              console.error("Error initializing dashboard:", error);
+              const reason = error.reason || (error.data ? contract.interface.parseError(error.data)?.name : null) || error.message;
+              showStatus(`Error initializing dashboard: ${reason}. Ensure wallet is registered.`, "error");
+              resetUI(); // Reset UI on critical error
+              // Keep wallet info visible
+              walletStatusSpan.textContent = 'Connected';
+              walletAddressSpan.textContent = shortenId(currentAccount);
+          }
+      }
+
+      async function loadEnrolledCourses() {
+          if (!contract) return;
+          try {
+              showStatus("Loading enrolled courses...", "info");
+              const courseIds = await contract.getMyEnrolledCourses();
+              enrolledCoursesList.innerHTML = ''; // Clear previous list
+              courseSelectCheck.innerHTML = '<option value="">-- Select a Course --</option>'; // Reset dropdown
+              courseSelectPercent.innerHTML = '<option value="">-- Select a Course --</option>'; // Reset dropdown
+
+              if (courseIds.length === 0) {
+                  enrolledCoursesList.innerHTML = '<li>Not enrolled in any courses.</li>';
+                  showStatus("No enrolled courses found.", "info");
+                  return;
+              }
+
+              // Use Promise.all for parallel fetching
+              const coursePromises = courseIds.map(id => contract.getCourseDetails(id));
+              const courses = await Promise.all(coursePromises);
+
+              courses.forEach((course, index) => {
+                  if (course && course.exists) {
+                      const courseId = courseIds[index];
+                      // Add to list display
+                      const li = document.createElement('li');
+                      li.textContent = `${course.name} (ID: ${shortenId(courseId)})`;
+                      enrolledCoursesList.appendChild(li);
+
+                      // Add to dropdowns
+                      const optionCheck = document.createElement('option');
+                      optionCheck.value = courseId;
+                      optionCheck.textContent = `${course.name} (${shortenId(courseId)})`;
+                      courseSelectCheck.appendChild(optionCheck);
+
+                      const optionPercent = document.createElement('option');
+                      optionPercent.value = courseId;
+                      optionPercent.textContent = `${course.name} (${shortenId(courseId)})`;
+                      courseSelectPercent.appendChild(optionPercent);
+                  }
+              });
+              showStatus("Enrolled courses loaded.", "success");
+
+          } catch (error) {
+              console.error("Error loading courses:", error);
+              showStatus(`Error loading courses: ${error.message}`, "error");
+              enrolledCoursesList.innerHTML = '<li>Error loading courses.</li>';
+          }
+      }
+
+      async function checkStatusForDate() {
+          const selectedCourseId = courseSelectCheck.value;
+          const dateString = attendanceDateInput.value; // Format: "YYYY-MM-DD"
+
+          if (!contract || !selectedCourseId || !dateString) {
+              showStatus("Please select a course and a date.", "error");
+              return;
+          }
+
+          // <<< FIX: Convert date string "YYYY-MM-DD" to uint YYYYMMDD >>>
+          const dateParts = dateString.split('-'); // ["YYYY", "MM", "DD"]
+          if (dateParts.length !== 3) {
+               showStatus("Invalid date format selected.", "error");
+               return;
+          }
+          // Combine parts and convert to number (uint)
+          const dateUint = parseInt(dateParts[0] + dateParts[1] + dateParts[2]);
+          // <<< END FIX >>>
+
+
+          showStatus(`Checking status for course ${shortenId(selectedCourseId)} on ${dateString}...`, "info");
+          attendanceStatusResultSpan.textContent = 'Checking...';
+
+          try {
+              // Pass the converted uint date to the contract function
+              const [isPresent, marked] = await contract.getMyAttendanceStatus(selectedCourseId, dateUint); // <<< Use dateUint
+
+              if (marked) {
+                  attendanceStatusResultSpan.textContent = isPresent ? 'Present' : 'Absent';
+                  showStatus(`Attendance for ${dateString}: ${isPresent ? 'Present' : 'Absent'}.`, "success");
+              } else {
+                  attendanceStatusResultSpan.textContent = 'Not Marked Yet';
+                  showStatus(`Attendance for ${dateString} has not been marked yet.`, "info");
+              }
+          } catch (error) {
+              console.error("Error checking attendance status:", error);
+              const reason = error.reason || (error.data ? contract.interface.parseError(error.data)?.name : null) || error.message;
+              showStatus(`Error checking status: ${reason}`, "error");
+              attendanceStatusResultSpan.textContent = 'Error';
+          }
+      }
+
+      // Function to fetch and display all attendance records for the selected course
+      async function fetchAllAttendanceForCourse() {
+          const selectedCourseId = courseSelectCheck.value;
+          const selectedCourseOption = courseSelectCheck.options[courseSelectCheck.selectedIndex];
+          const courseName = selectedCourseOption ? selectedCourseOption.text : 'Selected Course'; // Get course name for display
+
+          if (!contract || !selectedCourseId) {
+              showStatus("Please select a course first.", "error"); // <<< Use showStatus
+              return;
+          }
+
+          // Disable buttons while fetching
+          checkStatusBtn.disabled = true;
+          checkAllStatusBtn.disabled = true;
+
+          try {
+              showStatus(`Fetching all attendance records for ${courseName}...`, 'info'); // <<< Use showStatus
+              allAttendanceList.innerHTML = '<li class="loading-item">Loading records...</li>'; // Show loading state
+              allAttendanceResultsDiv.classList.remove('hidden');
+              allAttendanceCourseNameSpan.textContent = courseName; // Update course name display
+
+              // Call the contract function
+              // Assuming getMyAttendanceForCourse exists and takes studentId, courseId
+              // You might need to adjust this call based on your actual contract function signature
+              // If it only takes courseId (and gets studentId from msg.sender):
+              const records = await contract.getAllMyAttendanceForCourse(selectedCourseId);
+              // If it needs studentId explicitly:
+              // const records = await contract.getAllMyAttendanceForCourse(studentDetails.id, selectedCourseId);
+
+
+              // Check if records exist and is an array
+              if (!records || records.length === 0) {
+                  allAttendanceList.innerHTML = '<li>No attendance records found for this course.</li>';
+                  showStatus(`No attendance records found for ${courseName}.`, "info"); // <<< Use showStatus
+                  return;
+              }
+
+              // *** FIX: Create a mutable copy before sorting ***
+              const mutableRecords = [...records]; // Or use records.slice()
+
+              // Sort the mutable copy by date (descending - most recent first)
+              mutableRecords.sort((a, b) => {
+                  // Access the date field correctly (e.g., a.date) and convert if necessary
+                  const dateA = a.date.toNumber ? a.date.toNumber() : Number(a.date); // Handle BigNumber or number
+                  const dateB = b.date.toNumber ? b.date.toNumber() : Number(b.date); // Handle BigNumber or number
+                  return dateB - dateA; // Descending sort
+              });
+
+
+              // Clear previous list items
+              allAttendanceList.innerHTML = '';
+
+              // Populate the list with sorted records
+              mutableRecords.forEach(record => {
+                  // Access fields correctly (e.g., record.date, record.isPresent)
+                  const dateUint = record.date.toNumber ? record.date.toNumber() : Number(record.date); // Get date as number
+                  const isPresent = record.isPresent;
+
+                  // Convert YYYYMMDD number back to YYYY-MM-DD string for display
+                  const dateStr = String(dateUint);
+                  const displayDate = dateStr.length === 8
+                      ? `${dateStr.substring(0, 4)}-${dateStr.substring(4, 6)}-${dateStr.substring(6, 8)}`
+                      : 'Invalid Date'; // Basic validation
+
+                  const listItem = document.createElement('li');
+                  const statusText = isPresent ? 'Present' : 'Absent';
+                  const statusClass = isPresent ? 'status-present' : 'status-absent';
+
+                  listItem.innerHTML = `
+                      <span>${displayDate}</span>
+                      <strong class="${statusClass}">${statusText}</strong>
+                  `;
+                  allAttendanceList.appendChild(listItem);
+              });
+
+              showStatus(`Successfully loaded ${mutableRecords.length} attendance records for ${courseName}.`, "success"); // <<< Use showStatus
+
+          } catch (error) {
+              console.error('Error fetching all attendance:', error);
+              const reason = error.reason || (error.data ? contract.interface.parseError(error.data)?.name : null) || error.message;
+              // Display the specific ReferenceError details if it occurs
+              const errorMessage = error instanceof ReferenceError
+                  ? `Error: A coding error occurred (${error.message}). Please check the console.`
+                  : `Error: Could not fetch all records. Ensure 'getAllMyAttendanceForCourse' exists in the contract ABI and is implemented correctly. Details: ${reason}`;
+              showStatus(errorMessage, 'error'); // <<< Use showStatus
+              allAttendanceList.innerHTML = '<li>Error loading records.</li>';
+              // Keep the results div visible to show the error message
+          } finally {
+              // Re-enable buttons after operation completes or fails
+              checkStatusBtn.disabled = false;
+              checkAllStatusBtn.disabled = false;
+          }
+      }
+
+
+      async function checkAttendancePercentage() {
+          const courseId = courseSelectPercent.value;
+          if (!courseId) {
+              showStatus("Please select a course.", "error");
+              return;
+          }
+
+          attendancePercentResultSpan.textContent = 'Calculating...';
+          try {
+              showStatus(`Calculating percentage for course ${shortenId(courseId)}...`, "info");
+              // Use the student-specific function
+              const percentage = await contract.getMyAttendancePercentage(courseId);
+              // Convert BigNumber percentage to string for display
+              attendancePercentResultSpan.textContent = percentage.toString();
+              showStatus(`Attendance percentage calculated successfully.`, "success");
+          } catch (error) {
+              console.error("Error calculating percentage:", error);
+              const reason = error.reason || (error.data ? contract.interface.parseError(error.data)?.name : null) || error.message;
+              showStatus(`Error calculating percentage: ${reason}`, "error");
+              attendancePercentResultSpan.textContent = 'Error';
+          }
+      }
+
+      // --- Event Listeners ---
+      connectWalletBtn.addEventListener('click', connectWallet);
+      checkStatusBtn.addEventListener('click', checkStatusForDate);
+      checkAllStatusBtn.addEventListener('click', fetchAllAttendanceForCourse); // Listener for the new button
+      checkPercentBtn.addEventListener('click', checkAttendancePercentage);
+
+      // --- Initial Load ---
+      window.addEventListener('load', () => {
+          // Optional: Try to auto-connect if already permitted
+          // connectWallet();
+          resetUI(); // Ensure UI is in default state on load
+          disableFormElements(true); // Keep forms disabled until connected and verified
+      });
+
+    </script>
+</body>
+</html>

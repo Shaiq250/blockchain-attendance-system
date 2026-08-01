@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance System - Admin Panel</title>
+    <!-- Ensure ethers.js is loaded -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" type="application/javascript"></script>
+    <!-- Add this in the head section -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* --- Admin Panel Enhanced CSS --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            margin: 0;
+            padding: 30px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Hidden class remains untouched */
+        .hidden { 
+            display: none !important; 
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 1000px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        h1 {
+            color: #16213e;
+            margin: 0 0 30px 0;
+            font-weight: 600;
+            font-size: 2.2em;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #00b4d8;
+        }
+
+        h1::before {
+            content: '\f085';
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            color: #00b4d8;
+            font-size: 1.2em;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 1px solid rgba(0, 180, 216, 0.15);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .form-section:hover {
+            transform: translateY(-3px);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #2d3436;
+            font-size: 0.95em;
+        }
+
+        input[type="text"], 
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 18px;
+            border: 2px solid #e0f3ff;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        input[type="text"]:focus, 
+        input[type="password"]:focus {
+            border-color: #00b4d8;
+            box-shadow: 0 0 0 4px rgba(0, 180, 216, 0.1);
+            outline: none;
+        }
+
+        button {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        #connectWalletBtn {
+            background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        #connectWalletBtn::before {
+            content: '\f2bb';
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+        }
+
+        /* Form buttons with icons */
+        #addTeacherBtn { 
+            background: linear-gradient(135deg, #4cc9f0 0%, #3a0ca3 100%); 
+            color: white; 
+        }
+        #addTeacherBtn::before { content: '\f501'; }
+
+        #addStudentBtn { 
+            background: linear-gradient(135deg, #70e000 0%, #007f5f 100%); 
+            color: white; 
+        }
+        #addStudentBtn::before { content: '\f19d'; }
+
+        #addCourseBtn { 
+            background: linear-gradient(135deg, #ff9100 0%, #d00000 100%); 
+            color: white; 
+        }
+        #addCourseBtn::before { content: '\f02d'; }
+
+        #assignTeacherBtn { 
+            background: linear-gradient(135deg, #c77dff 0%, #7b2cbf 100%); 
+            color: white; 
+        }
+        #assignTeacherBtn::before { content: '\f559'; }
+
+        #enrollStudentBtn { 
+            background: linear-gradient(135deg, #ff99c8 0%, #d90429 100%); 
+            color: white; 
+        }
+        #enrollStudentBtn::before { content: '\f5fd'; }
+
+        button::before {
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            font-size: 1.1em;
+        }
+
+        #status {
+            margin-top: 30px;
+            padding: 18px 25px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 2px solid #bee5eb;
+        }
+
+        #walletInfo {
+            background: rgba(0, 180, 216, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+
+        #walletInfo p {
+            margin: 10px 0;
+            font-size: 0.95em;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #walletInfo p::before {
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            width: 20px;
+            color: #00b4d8;
+        }
+
+        #walletAddress::before { content: '\f2bb'; }
+        #ownerStatus::before { content: '\f084'; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Attendance System - Admin Panel</h1>
+    <button id="connectWalletBtn">Connect Wallet</button>
+
+    <div id="walletInfo">
+        <p id="walletAddress">Wallet Status: Not Connected</p>
+        <p id="ownerStatus">Owner Status: Checking...</p>
+    </div>
+
+    <div id="adminControls" class="hidden">
+        <h2>Admin Actions</h2>
+
+        <!-- Add Teacher -->
+        <div class="form-section">
+            <h3>Add Teacher</h3>
+            <label for="teacherName">Name:</label>
+            <input type="text" id="teacherName" placeholder="Teacher Name">
+            <label for="teacherWallet">Wallet Address:</label>
+            <input type="text" id="teacherWallet" placeholder="0x...">
+            <label for="teacherPassword">Password (for off-chain use):</label>
+            <input type="password" id="teacherPassword" placeholder="Password">
+            <button id="addTeacherBtn">Add Teacher</button>
+        </div>
+
+        <!-- Add Student -->
+        <div class="form-section">
+            <h3>Add Student</h3>
+            <label for="studentName">Name:</label>
+            <input type="text" id="studentName" placeholder="Student Name">
+            <label for="studentWallet">Wallet Address:</label>
+            <input type="text" id="studentWallet" placeholder="0x...">
+            <label for="studentPassword">Password (for off-chain use):</label>
+            <input type="password" id="studentPassword" placeholder="Password">
+            <button id="addStudentBtn">Add Student</button>
+        </div>
+
+        <!-- Add Course -->
+        <div class="form-section">
+            <h3>Add Course</h3>
+            <label for="courseName">Course Name:</label>
+            <input type="text" id="courseName" placeholder="Course Name (e.g., Blockchain 101)">
+            <button id="addCourseBtn">Add Course</button>
+        </div>
+
+        <!-- Assign Teacher to Course -->
+        <div class="form-section">
+            <h3>Assign Teacher to Course</h3>
+            <p><small>Enter the <strong>Name</strong> for Teacher and Course. The system will hash them to get the ID.</small></p>
+            <label for="assignTeacherName">Teacher Name:</label>
+            <input type="text" id="assignTeacherName" placeholder="Teacher Name">
+            <label for="assignCourseNameTeacher">Course Name:</label>
+            <input type="text" id="assignCourseNameTeacher" placeholder="Course Name">
+            <button id="assignTeacherBtn">Assign Teacher</button>
+        </div>
+
+        <!-- Enroll Student in Course -->
+        <div class="form-section">
+            <h3>Enroll Student in Course</h3>
+             <p><small>Enter the <strong>Name</strong> for Student and Course. The system will hash them to get the ID.</small></p>
+            <label for="enrollStudentName">Student Name:</label>
+            <input type="text" id="enrollStudentName" placeholder="Student Name">
+            <label for="enrollCourseNameStudent">Course Name:</label>
+            <input type="text" id="enrollCourseNameStudent" placeholder="Course Name">
+            <button id="enrollStudentBtn">Enroll Student</button>
+        </div>
+
+    </div>
+
+    <div id="status" class="status-info">Connect your wallet to begin.</div>
+</div>
+
+<script>
+    // --- DOM Elements ---
+    const connectWalletBtn = document.getElementById('connectWalletBtn');
+    const walletAddressDisplay = document.getElementById('walletAddress');
+    const ownerStatusDisplay = document.getElementById('ownerStatus');
+    const adminControls = document.getElementById('adminControls');
+    const statusDiv = document.getElementById('status');
+    const walletInfoDiv = document.getElementById('walletInfo');
+
+    // --- Contract Details ---
+    const contractAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3"; // Make sure this is correct!
+
+    // IMPORTANT: Paste your contract ABI here from artifacts/contracts/AttendanceSystem.sol/AttendanceSystem.json
+    const contractABI = [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "teacherId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "studentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "date",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        }
+      ],
+      "name": "AttendanceMarked",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "name": "CourseAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "studentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "StudentAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "studentId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "StudentEnrolled",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "teacherId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "TeacherAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "teacherId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "TeacherAssignedToCourse",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        }
+      ],
+      "name": "addCourse",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "_walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "addStudent",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "_walletAddress",
+          "type": "address"
+        }
+      ],
+      "name": "addTeacher",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_teacherId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "assignTeacherToCourse",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "attendanceMarked",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "attendanceRecords",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "courses",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "assignedTeacherId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bool",
+          "name": "exists",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "enrollStudent",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "_input",
+          "type": "string"
+        }
+      ],
+      "name": "generateId",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getCourseDetails",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "id",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "assignedTeacherId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.Course",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getEnrolledStudentsForCourse",
+      "outputs": [
+        {
+          "internalType": "bytes32[]",
+          "name": "",
+          "type": "bytes32[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getMyAssignedCourses",
+      "outputs": [
+        {
+          "internalType": "bytes32[]",
+          "name": "",
+          "type": "bytes32[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getMyAttendancePercentage",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "percentage",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_date",
+          "type": "uint256"
+        }
+      ],
+      "name": "getMyAttendanceStatus",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "marked",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getMyEnrolledCourses",
+      "outputs": [
+        {
+          "internalType": "bytes32[]",
+          "name": "",
+          "type": "bytes32[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getStudentAttendancePercentage",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "percentage",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_date",
+          "type": "uint256"
+        }
+      ],
+      "name": "getStudentAttendanceStatus",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "isPresent",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "marked",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getStudentDetails",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "id",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "passwordHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32[]",
+              "name": "enrolledCourses",
+              "type": "bytes32[]"
+            },
+            {
+              "internalType": "address",
+              "name": "walletAddress",
+              "type": "address"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.Student",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_teacherId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getTeacherDetails",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "id",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "passwordHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32[]",
+              "name": "assignedCourses",
+              "type": "bytes32[]"
+            },
+            {
+              "internalType": "address",
+              "name": "walletAddress",
+              "type": "address"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct AttendanceSystem.Teacher",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isAssigned",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isEnrolled",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "_studentId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_courseId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_date",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "_isPresent",
+          "type": "bool"
+        }
+      ],
+      "name": "markAttendance",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "presentAttendanceDays",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "studentAddressToId",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "students",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "exists",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "studentsInCourse",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "teacherAddressToId",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "teachers",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "passwordHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "walletAddress",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "exists",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "totalAttendanceDays",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+    ];
+
+    // --- State Variables ---
+    let provider;
+    let signer;
+    let contract;
+    let contractOwner;
+    let connectedAccount;
+
+    // --- Helper Functions ---
+
+    // Function to display status messages
+    function showStatus(message, isError = false) {
+        statusDiv.textContent = message;
+        statusDiv.className = isError ? 'status-error' : 'status-success'; // Basic styling
+        console.log(`Status: ${message}`);
+        if (isError) {
+            console.error(message);
+        }
+    }
+
+    // Function to hash data using ethers.js (client-side equivalent of keccak256)
+    async function hashData(inputString) {
+        if (typeof ethers === 'undefined' || !ethers) {
+            showStatus("Ethers library not loaded. Cannot hash data.", true);
+            throw new Error("Ethers library not loaded.");
+        }
+        try {
+            const bytes = ethers.toUtf8Bytes(inputString);
+            const hash = ethers.keccak256(bytes);
+            console.log(`Hashed '${inputString}' to: ${hash}`);
+            return hash;
+        } catch (error) {
+            showStatus(`Error hashing data: ${error.message}`, true);
+            throw error; // Re-throw the error to be caught by the caller
+        }
+    }
+
+    // --- Core Logic ---
+
+    // Function to connect wallet and initialize ethers
+    async function connectWallet() {
+        showStatus("Connecting wallet...", false); // Use info style
+        statusDiv.className = 'status-info';
+
+        if (typeof window.ethereum !== 'undefined') {
+            try {
+                // Check if ethers is loaded
+                if (typeof ethers === 'undefined' || !ethers) {
+                    showStatus("Ethers library is not loaded. Please refresh the page.", true);
+                    return;
+                }
+
+                // Request account access
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+                provider = new ethers.BrowserProvider(window.ethereum);
+                signer = await provider.getSigner();
+                connectedAccount = await signer.getAddress();
+
+                // Instantiate the contract
+                contract = new ethers.Contract(contractAddress, contractABI, signer);
+
+                walletAddressDisplay.textContent = `Connected: ${connectedAccount.substring(0, 6)}...${connectedAccount.substring(connectedAccount.length - 4)}`;
+                connectWalletBtn.textContent = 'Wallet Connected';
+                connectWalletBtn.disabled = true;
+
+                // Check if the connected account is the owner
+                contractOwner = await contract.owner();
+                if (connectedAccount.toLowerCase() === contractOwner.toLowerCase()) {
+                    ownerStatusDisplay.textContent = "Owner Status: Verified (You are the owner)";
+                    adminControls.classList.remove('hidden'); // Show admin controls
+                    showStatus("Wallet connected. Admin controls enabled.", false);
+                } else {
+                    ownerStatusDisplay.textContent = `Owner Status: Not Owner (Owner is ${contractOwner})`;
+                    adminControls.classList.add('hidden'); // Hide admin controls
+                    showStatus("Wallet connected, but you are not the contract owner. Admin actions disabled.", true);
+                }
+
+            } catch (error) {
+                console.error("Error connecting wallet:", error);
+                showStatus(`Error connecting wallet: ${error.message}`, true);
+                walletAddressDisplay.textContent = "Wallet Status: Connection Failed";
+                ownerStatusDisplay.textContent = "Owner Status: Unknown";
+                connectWalletBtn.textContent = 'Connect Wallet';
+                connectWalletBtn.disabled = false;
+                adminControls.classList.add('hidden');
+            }
+        } else {
+            showStatus("MetaMask is not installed. Please install it to use this application.", true);
+            walletAddressDisplay.textContent = "Wallet Status: MetaMask Not Found";
+        }
+    }
+
+    // --- Event Listeners ---
+
+    // Connect Wallet Button
+    connectWalletBtn.addEventListener('click', connectWallet);
+
+    // Add Teacher Button
+    document.getElementById('addTeacherBtn').addEventListener('click', async () => {
+        if (!contract || !signer) {
+            showStatus("Please connect wallet first.", true);
+            return;
+        }
+        const name = document.getElementById('teacherName').value;
+        const wallet = document.getElementById('teacherWallet').value;
+        const password = document.getElementById('teacherPassword').value; // For off-chain use
+
+        if (!name || !wallet || !password) {
+            showStatus("Please fill in all teacher fields.", true);
+            return;
+        }
+
+        // Check if ethers is loaded before using it
+        if (typeof ethers === 'undefined' || !ethers) {
+            showStatus("Ethers library not loaded. Please wait or refresh.", true);
+            console.error("Ethers.js library is not available when adding teacher.");
+            return;
+        }
+
+        if (!ethers.isAddress(wallet)) {
+             showStatus(`Invalid teacher wallet address: ${wallet}`, true);
+             return;
+        }
+
+        showStatus('Processing Add Teacher...', false);
+        statusDiv.className = 'status-info';
+        try {
+            // Generate IDs using the hashing function
+            const teacherId = await hashData(name); // Use name hash as ID
+            const passwordHash = await hashData(password); // Hash password
+
+            console.log(`Attempting Add Teacher - Name: ${name}, Wallet: ${wallet}, ID: ${teacherId}, PassHash: ${passwordHash}`);
+
+            const tx = await contract.addTeacher(teacherId, name, passwordHash, wallet);
+            showStatus(`Transaction sent: ${tx.hash}. Waiting for confirmation...`, false);
+            statusDiv.className = 'status-info';
+
+            await tx.wait(); // Wait for the transaction to be mined
+
+            showStatus(`Teacher '${name}' added successfully! ID: ${teacherId}`, false);
+            // Clear fields
+            document.getElementById('teacherName').value = '';
+            document.getElementById('teacherWallet').value = '';
+            document.getElementById('teacherPassword').value = '';
+
+        } catch (error) {
+            console.error("Error adding teacher:", error);
+            // Try to extract a more specific revert reason if available
+            const reason = error?.data?.message || error.message || "Unknown error";
+            showStatus(`Error adding teacher: ${reason}`, true);
+        }
+    });
+
+    // Add Student Button
+    document.getElementById('addStudentBtn').addEventListener('click', async () => {
+        if (!contract || !signer) {
+            showStatus("Please connect wallet first.", true);
+            return;
+        }
+        const name = document.getElementById('studentName').value;
+        const wallet = document.getElementById('studentWallet').value;
+        const password = document.getElementById('studentPassword').value; // For off-chain use
+
+        if (!name || !wallet || !password) {
+            showStatus("Please fill in all student fields.", true);
+            return;
+        }
+
+        // Check if ethers is loaded
+        if (typeof ethers === 'undefined' || !ethers) {
+            showStatus("Ethers library not loaded. Please wait or refresh.", true);
+            console.error("Ethers.js library is not available when adding student.");
+            return;
+        }
+
+         if (!ethers.isAddress(wallet)) {
+             showStatus(`Invalid student wallet address: ${wallet}`, true);
+             return;
+        }
+
+        showStatus('Processing Add Student...', false);
+        statusDiv.className = 'status-info';
+        try {
+            // Generate IDs using the hashing function
+            const studentId = await hashData(name); // Use name hash as ID
+            const passwordHash = await hashData(password); // Hash password
+
+            console.log(`Attempting Add Student - Name: ${name}, Wallet: ${wallet}, ID: ${studentId}, PassHash: ${passwordHash}`);
+
+            const tx = await contract.addStudent(studentId, name, passwordHash, wallet);
+            showStatus(`Transaction sent: ${tx.hash}. Waiting for confirmation...`, false);
+            statusDiv.className = 'status-info';
+
+            await tx.wait();
+
+            showStatus(`Student '${name}' added successfully! ID: ${studentId}`, false);
+            // Clear fields
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentWallet').value = '';
+            document.getElementById('studentPassword').value = '';
+
+        } catch (error) {
+            console.error("Error adding student:", error);
+            const reason = error?.data?.message || error.message || "Unknown error";
+            showStatus(`Error adding student: ${reason}`, true);
+        }
+    });
+
+    // Add Course Button
+    document.getElementById('addCourseBtn').addEventListener('click', async () => {
+        if (!contract || !signer) {
+            showStatus("Please connect wallet first.", true);
+            return;
+        }
+        const name = document.getElementById('courseName').value;
+
+        if (!name) {
+            showStatus("Please enter a course name.", true);
+            return;
+        }
+
+        showStatus('Processing Add Course...', false);
+        statusDiv.className = 'status-info';
+        try {
+            const courseId = await hashData(name); // Use name hash as ID
+
+            console.log(`Attempting Add Course - Name: ${name}, ID: ${courseId}`);
+
+            const tx = await contract.addCourse(courseId, name);
+            showStatus(`Transaction sent: ${tx.hash}. Waiting for confirmation...`, false);
+            statusDiv.className = 'status-info';
+
+            await tx.wait();
+
+            showStatus(`Course '${name}' added successfully! ID: ${courseId}`, false);
+            document.getElementById('courseName').value = ''; // Clear field
+
+        } catch (error) {
+            console.error("Error adding course:", error);
+            const reason = error?.data?.message || error.message || "Unknown error";
+            showStatus(`Error adding course: ${reason}`, true);
+        }
+    });
+
+    // Assign Teacher Button
+    document.getElementById('assignTeacherBtn').addEventListener('click', async () => {
+        if (!contract || !signer) {
+            showStatus("Please connect wallet first.", true);
+            return;
+        }
+        const teacherName = document.getElementById('assignTeacherName').value;
+        const courseName = document.getElementById('assignCourseNameTeacher').value;
+
+        if (!teacherName || !courseName) {
+            showStatus("Please enter both Teacher Name and Course Name.", true);
+            return;
+        }
+
+        showStatus('Processing Assign Teacher...', false);
+        statusDiv.className = 'status-info';
+        try {
+            const teacherId = await hashData(teacherName);
+            const courseId = await hashData(courseName);
+
+            console.log(`Attempting Assign Teacher - TeacherName: ${teacherName} (ID: ${teacherId}), CourseName: ${courseName} (ID: ${courseId})`);
+
+            const tx = await contract.assignTeacherToCourse(teacherId, courseId);
+            showStatus(`Transaction sent: ${tx.hash}. Waiting for confirmation...`, false);
+            statusDiv.className = 'status-info';
+
+            await tx.wait();
+
+            showStatus(`Teacher '${teacherName}' assigned to course '${courseName}' successfully!`, false);
+            document.getElementById('assignTeacherName').value = '';
+            document.getElementById('assignCourseNameTeacher').value = '';
+
+        } catch (error) {
+            console.error("Error assigning teacher:", error);
+            const reason = error?.data?.message || error.message || "Unknown error";
+            showStatus(`Error assigning teacher: ${reason}`, true);
+        }
+    });
+
+    // Enroll Student Button
+    document.getElementById('enrollStudentBtn').addEventListener('click', async () => {
+         if (!contract || !signer) {
+            showStatus("Please connect wallet first.", true);
+            return;
+        }
+        const studentName = document.getElementById('enrollStudentName').value;
+        const courseName = document.getElementById('enrollCourseNameStudent').value;
+
+        if (!studentName || !courseName) {
+            showStatus("Please enter both Student Name and Course Name.", true);
+            return;
+        }
+
+        showStatus('Processing Enroll Student...', false);
+        statusDiv.className = 'status-info';
+        try {
+            const studentId = await hashData(studentName);
+            const courseId = await hashData(courseName);
+
+            console.log(`Attempting Enroll Student - StudentName: ${studentName} (ID: ${studentId}), CourseName: ${courseName} (ID: ${courseId})`);
+
+            const tx = await contract.enrollStudent(studentId, courseId);
+            showStatus(`Transaction sent: ${tx.hash}. Waiting for confirmation...`, false);
+            statusDiv.className = 'status-info';
+
+            await tx.wait();
+
+            showStatus(`Student '${studentName}' enrolled in course '${courseName}' successfully!`, false);
+            document.getElementById('enrollStudentName').value = '';
+            document.getElementById('enrollCourseNameStudent').value = '';
+
+        } catch (error) {
+            console.error("Error enrolling student:", error);
+            const reason = error?.data?.message || error.message || "Unknown error";
+            showStatus(`Error enrolling student: ${reason}`, true);
+        }
+    });
+
+    // --- Initialization ---
+    // Optional: Try to connect automatically if already permitted
+    // connectWallet(); // You might uncomment this if you want auto-connect attempt on load
+
+</script>
+
+</body>
+</html>
